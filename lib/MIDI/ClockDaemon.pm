@@ -1,51 +1,59 @@
 package MIDI::ClockDaemon;
 
-# ABSTRACT: Frobnicate Universes
+# ABSTRACT: Moo Module
 
 our $VERSION = '0.0100';
 
-use strict;
-use warnings;
-
-=head1 NAME
-
-MIDI::ClockDaemon - Frobnicate Universes
+use Moo;
+use strictures 2;
+use Carp qw(croak);
+use namespace::clean;
 
 =head1 SYNOPSIS
 
   use MIDI::ClockDaemon ();
 
-  $foo = MIDI::ClockDaemon::foo();
+  my $x = MIDI::ClockDaemon->new(verbose => 1);
 
 =head1 DESCRIPTION
 
-C<MIDI::ClockDaemon> frobnicates universes.
+A C<MIDI::ClockDaemon> is a Moo module.
+
+=head1 ATTRIBUTES
+
+=head2 verbose
+
+  $verbose = $x->verbose;
+
+Show progress.
 
 =cut
 
-=head1 FUNCTIONS
+has verbose => (
+    is      => 'ro',
+    isa     => sub { croak "$_[0] is not a boolean" unless $_[0] =~ /^[01]$/ },
+    default => sub { 0 },
+);
 
-=head2 foo
+=head1 METHODS
 
-  $foo = MIDI::ClockDaemon::foo();
+=head2 new
 
-Foo!
+  $x = MIDI::ClockDaemon->new(verbose => 1);
+
+Create a new C<MIDI::ClockDaemon> object.
+
+=for Pod::Coverage BUILD
 
 =cut
-
-sub foo {
-    my (%args) = @_;
-    my $foo ||= 'bar';
-    return $foo;
-}
 
 1;
 __END__
 
 =head1 SEE ALSO
 
-L<Another::Module>
+L<Moo>
 
-L<http://somewhere>
+L<http://somewhere.el.se>
 
 =cut
