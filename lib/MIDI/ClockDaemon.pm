@@ -288,9 +288,9 @@ sub invoke_daemon ($self) {
   $self->loop->add($timer);
   $timer->start;
 
-  say 'IO::Async Clock Daemon running at ',
+  say 'Async Clock daemon running at ',
     $self->bpm, ' BPM, sending to ', $self->host,
-    ' ports ', $self->port_range->[0], '-', $self->port_range->[-1]
+    ' on ports ', $self->port_range->[0], '-', $self->port_range->[-1]
     if $self->verbose;
 
   $self->loop->run;
