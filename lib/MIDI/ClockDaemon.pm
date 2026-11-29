@@ -26,7 +26,7 @@ use namespace::clean;
     verbose => 1,
   );
   $c->invoke_daemon;
-  
+
   # worker:
   use MIDI::ClockDaemon ();
   my $port_name = shift || die "Usage: $0 midi_port_substring [channel] [udp_port]\n";
