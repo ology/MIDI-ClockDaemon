@@ -1,4 +1,6 @@
 Revision history for MIDI-ClockDaemon
 
 {{$NEXT}}
+
+0.0100 2026-11-28 21:40:29
     - Mint with Dist::Zilla.
