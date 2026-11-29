@@ -55,7 +55,7 @@ An L<IO::Async::Loop> object.
 
 has loop => (
     is      => 'ro',
-    isa     => sub { croak "$_[0] is not a valid loop object" unless ref $_[0] eq 'IO::Async::Loop' },
+    isa     => sub { croak "$_[0] is not a valid loop object" unless builtin::blessed($_[0]) && $_[0]->isa('IO::Async::Loop') },
     default => sub { IO::Async::Loop->new },
 );
 
@@ -105,7 +105,7 @@ Default: C<undef>
 
 has port_name => (
     is  => 'ro',
-    isa => sub { croak "$_[0] is not a valid port name" unless $_[0] =~ /^\w+$/ }, # XXX lame
+    isa => sub { croak "$_[0] is not a valid port name" unless length $_[0] }, # XXX lame
 );
 
 =head2 port_range
@@ -121,7 +121,7 @@ Default: C<9000 .. 9015>
 has port_range => (
     is      => 'ro',
     isa     => sub { croak "$_[0] is not a valid port range" unless ref $_[0] eq 'ARRAY' },
-    default => [9000 .. 9015],
+    default => sub { [9000 .. 9015] },
 );
 
 =head2 ppqn
@@ -172,6 +172,12 @@ has verbose => (
     default => sub { 0 },
 );
 
+sub BUILD ($self, $args) {
+  my $port = $self->port_num;
+  croak "port_num $port is not in port_range"
+    unless grep { $_ == $port } $self->port_range->@*;
+}
+
 =head1 METHODS
 
 =head2 new
@@ -221,6 +227,8 @@ sub invoke_daemon ($self) {
 }
 
 sub invoke_worker ($self, $cb) {
+  croak 'port_name is required for a worker' unless defined $self->port_name;
+
   my $midi_out = out_port($self->port_name);
 
   # graceful shutdown
@@ -244,7 +252,7 @@ sub invoke_worker ($self, $cb) {
 
           $midi_out->clock; # keep time!
 
-          $cb->(); # generic callback to do something cool
+          $cb->($tick); # generic callback to do something cool
       },
   );
 
