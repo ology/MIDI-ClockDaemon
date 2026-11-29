@@ -239,6 +239,12 @@ sub invoke_daemon ($self) {
 
   my $tick = 0;
 
+  # graceful shutdown
+  $self->loop->watch_signal(INT => sub {
+      say "\nStopping MIDI clock";
+      $self->loop->stop;
+  });
+
   my $timer = IO::Async::Timer::Periodic->new(
     interval   => $self->tick_interval,
     reschedule => 'hard',
