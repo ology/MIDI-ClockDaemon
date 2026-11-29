@@ -1,6 +1,6 @@
 package MIDI::ClockDaemon;
 
-# ABSTRACT: Moo Module
+# ABSTRACT: Real-time MIDI clock client/server
 
 our $VERSION = '0.0100';
 
@@ -17,7 +17,7 @@ use namespace::clean;
 
 =head1 DESCRIPTION
 
-A C<MIDI::ClockDaemon> is a Moo module.
+A C<MIDI::ClockDaemon> is a real-time MIDI clock client/server.
 
 =head1 ATTRIBUTES
 
