@@ -268,6 +268,14 @@ sub invoke_daemon ($self) {
   $self->loop->run;
 }
 
+=head2 invoke_worker
+
+  $c->invoke_worker($cb);
+
+Start a worker with a callback code reference.
+
+=cut
+
 sub invoke_worker ($self, $cb) {
   croak 'port_name is required for a worker' unless defined $self->port_name;
 
