@@ -19,9 +19,34 @@ use namespace::clean;
 
 =head1 SYNOPSIS
 
+  # daemon:
+  my $bpm = shift || 60; # beats per minute
+  my $c = MIDI::ClockDaemon->new(
+    bpm     => $bpm,
+    verbose => 1,
+  );
+  $c->invoke_daemon;
+  
+  # worker:
   use MIDI::ClockDaemon ();
-
-  my $c = MIDI::ClockDaemon->new(verbose => 1);
+  my $port_name = shift || die "Usage: $0 midi_port_substring [channel] [udp_port]\n";
+  my $channel   = shift // 0;
+  my $udp_port  = shift // 9000;
+  my $c = MIDI::ClockDaemon->new(
+      port_name => $port_name,
+      port_num  => $udp_port,
+      verbose   => 1,
+  );
+  my $cb = sub {
+      my ($self, $tick) = @_;
+      if ($tick % $self->ppqn == 0) {
+          $self->midi_out->note_on($channel, 60, 100);
+      }
+      elsif ($tick % $self->ppqn == 12) {
+          $self->midi_out->note_off($channel, 60, 0);
+      }
+  };
+  $c->invoke_worker($cb);
 
 =head1 DESCRIPTION
 
