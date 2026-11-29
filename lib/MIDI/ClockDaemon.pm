@@ -2,7 +2,7 @@ package MIDI::ClockDaemon;
 
 # ABSTRACT: Real-time MIDI clock client/server
 
-our $VERSION = '0.0101';
+our $VERSION = '0.0102';
 
 use v5.40;
 use strictures 2;
@@ -20,6 +20,7 @@ use namespace::clean;
 =head1 SYNOPSIS
 
   # daemon:
+  use MIDI::ClockDaemon ();
   my $bpm = shift || 60; # beats per minute
   my $c = MIDI::ClockDaemon->new(
     bpm     => $bpm,
