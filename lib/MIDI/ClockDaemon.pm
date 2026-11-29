@@ -75,6 +75,39 @@ has host => (
     default => '127.0.0.1',
 );
 
+=head2 port_num
+
+  $port_num = $c->port_num;
+
+Given worker port number.
+
+Default: The first item in the B<port_range> list.
+
+=cut
+
+has port_num => (
+    is  => 'lazy',
+    isa => sub { croak "$_[0] is not a valid port number" unless $_[0] =~ /^\d+$/ && $_[0] > 0 },
+);
+sub _build_port_num ($self) {
+  return $self->port_range->[0];
+}
+
+=head2 port_name
+
+  $port_name = $c->port_name;
+
+Full name or substring fragment of the MIDI output port.
+
+Default: C<undef>
+
+=cut
+
+has port_name => (
+    is  => 'ro',
+    isa => sub { croak "$_[0] is not a valid port name" unless $_[0] =~ /^\w+$/ }, # XXX lame
+);
+
 =head2 port_range
 
   $port_range = $c->port_range;
@@ -143,13 +176,86 @@ has verbose => (
 
 =head2 new
 
-  $x = MIDI::ClockDaemon->new(verbose => 1);
+  $c = MIDI::ClockDaemon->new(verbose => 1);
 
 Create a new C<MIDI::ClockDaemon> object.
 
 =for Pod::Coverage BUILD
 
+=head2 invoke_daemon
+
+  $c->invoke_daemon;
+
+Start the daemon!
+
 =cut
+
+sub invoke_daemon ($self) {
+  my $socket = IO::Socket::INET->new(Proto => 'udp')
+    or die "Cannot create UDP socket: $!\n";
+  my @dests = map { pack_sockaddr_in($_, inet_aton($self->host)) } $self->port_range->@*;
+
+  my $tick = 0;
+
+  my $timer = IO::Async::Timer::Periodic->new(
+    interval   => $self->tick_interval,
+    reschedule => 'hard',
+    on_tick    => sub {
+      my $msg = pack('N', $tick);
+      for my $dest (@dests) {
+        $socket->send($msg, 0, $dest) // warn "send failed: $!\n";
+      }
+      $tick++;
+    },
+  );
+
+  $self->loop->add($timer);
+  $timer->start;
+
+  say 'IO::Async Clock Daemon running at ',
+    $self->bpm, ' BPM, sending to ', $self->host,
+    ' ports ', $self->port_range->[0], '-', $self->port_range->[-1]
+    if $self->verbose;
+
+  $self->loop->run;
+}
+
+sub invoke_worker ($self, $cb) {
+  my $midi_out = out_port($self->port_name);
+
+  # graceful shutdown
+  $self->loop->watch_signal(INT => sub {
+      say "\nStopping worker for '", $self->port_name, "'...";
+      $midi_out->panic;
+      $self->loop->stop;
+  });
+
+  my $raw_sock = IO::Socket::INET->new(
+      LocalAddr => $self->host,
+      LocalPort => $self->port_num,
+      Proto     => 'udp',
+  ) or die "Can't bind UDP port ", $self->port_num, ": $!\n";
+
+  my $async_sock = IO::Async::Socket->new(
+      handle  => $raw_sock,
+      on_recv => sub {
+          my ($obj, $dgram, $addr) = @_;
+          my $tick = unpack('N', $dgram);
+
+          $midi_out->clock; # keep time!
+
+          $cb->(); # generic callback to do something cool
+      },
+  );
+
+  $self->loop->add($async_sock);
+
+  say 'Worker listening on UDP ', $self->port_num,
+    " -> MIDI port matching '", $self->port_name, "'"
+    if $self->verbose;
+
+  $self->loop->run;
+}
 
 1;
 __END__
