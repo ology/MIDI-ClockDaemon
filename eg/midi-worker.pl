@@ -12,7 +12,7 @@ my $c = MIDI::ClockDaemon->new(
     verbose   => 1,
 );
 
-my $cb= sub {
+my $cb = sub {
     my ($self, $tick) = @_;
     if ($tick % $self->ppqn == 0) {
         $self->midi_out->note_on($channel, 60, 100);
