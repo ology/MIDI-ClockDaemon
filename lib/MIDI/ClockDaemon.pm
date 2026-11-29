@@ -124,6 +124,24 @@ has port_range => (
     default => sub { [9000 .. 9015] },
 );
 
+=head2 send_clock
+
+  $send_clock = $c->send_clock;
+
+Send MIDI clock messages to the output port. When several workers share
+one MIDI port, only one of them should do this. Otherwise the clock runs
+too fast.
+
+Default: C<1>
+
+=cut
+
+has send_clock => (
+    is      => 'ro',
+    isa     => sub { croak "$_[0] is not a boolean" unless $_[0] =~ /^[01]$/ },
+    default => 1,
+);
+
 =head2 ppqn
 
   $ppqn = $c->ppqn;
@@ -250,7 +268,7 @@ sub invoke_worker ($self, $cb) {
           my ($obj, $dgram, $addr) = @_;
           my $tick = unpack('N', $dgram);
 
-          $midi_out->clock; # keep time!
+          $midi_out->clock if $self->send_clock; # keep time!
 
           $cb->($tick); # generic callback to do something cool
       },
