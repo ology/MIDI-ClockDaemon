@@ -45,20 +45,6 @@ has bpm => (
     default => 60,
 );
 
-=head2 loop
-
-  $loop = $c->loop;
-
-An L<IO::Async::Loop> object.
-
-=cut
-
-has loop => (
-    is      => 'ro',
-    isa     => sub { croak "$_[0] is not a valid loop object" unless builtin::blessed($_[0]) && $_[0]->isa('IO::Async::Loop') },
-    default => sub { IO::Async::Loop->new },
-);
-
 =head2 host
 
   $host = $c->host;
@@ -74,6 +60,37 @@ has host => (
     isa     => sub { croak "$_[0] is not a valid host name" unless $_[0] =~ /^[\d.]+$/ }, # TODO use IP type
     default => '127.0.0.1',
 );
+
+=head2 loop
+
+  $loop = $c->loop;
+
+An L<IO::Async::Loop> object.
+
+=cut
+
+has loop => (
+    is      => 'ro',
+    isa     => sub { croak "$_[0] is not a valid loop object" unless builtin::blessed($_[0]) && $_[0]->isa('IO::Async::Loop') },
+    default => sub { IO::Async::Loop->new },
+);
+
+=head2 midi_out
+
+  $midi_out = $c->midi_out;
+
+An L<MIDI::RtMidi::FFI::Device::Out> object.
+
+=cut
+
+has midi_out => (
+    is  => 'lazy',
+    isa => sub { croak "$_[0] is not a valid midi_out object" unless builtin::blessed($_[0]) && $_[0]->isa('MIDI::RtMidi::FFI::Device::Out') },
+);
+sub _build_midi_out ($self) {
+  my $midi_out = out_port($self->port_name);
+  return $midi_out;
+}
 
 =head2 port_num
 
@@ -248,12 +265,10 @@ sub invoke_daemon ($self) {
 sub invoke_worker ($self, $cb) {
   croak 'port_name is required for a worker' unless defined $self->port_name;
 
-  my $midi_out = out_port($self->port_name);
-
   # graceful shutdown
   $self->loop->watch_signal(INT => sub {
       say "\nStopping worker for '", $self->port_name, "'...";
-      $midi_out->panic;
+      $self->midi_out->panic;
       $self->loop->stop;
   });
 
@@ -269,9 +284,9 @@ sub invoke_worker ($self, $cb) {
           my ($obj, $dgram, $addr) = @_;
           my $tick = unpack('N', $dgram);
 
-          $midi_out->clock if $self->send_clock; # keep time!
+          $self->midi_out->clock if $self->send_clock; # keep time!
 
-          $cb->($tick); # generic callback to do something cool
+          $cb->($self, $tick); # generic callback to do something cool
       },
   );
 
