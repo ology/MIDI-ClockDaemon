@@ -217,6 +217,7 @@ Start the daemon!
 sub invoke_daemon ($self) {
   my $socket = IO::Socket::INET->new(Proto => 'udp')
     or die "Cannot create UDP socket: $!\n";
+
   my @dests = map { pack_sockaddr_in($_, inet_aton($self->host)) } $self->port_range->@*;
 
   my $tick = 0;
