@@ -232,12 +232,6 @@ has verbose => (
     default => sub { 0 },
 );
 
-sub BUILD ($self, $args) {
-  my $port = $self->port_num;
-  croak "port_num $port is not in port_range"
-    unless grep { $_ == $port } $self->port_range->@*;
-}
-
 =head1 METHODS
 
 =head2 new
@@ -247,6 +241,14 @@ sub BUILD ($self, $args) {
 Create a new C<MIDI::ClockDaemon> object.
 
 =for Pod::Coverage BUILD
+
+=cut
+
+sub BUILD ($self, $args) {
+  my $port = $self->port_num;
+  croak "port_num $port is not in port_range"
+    unless grep { $_ == $port } $self->port_range->@*;
+}
 
 =head2 invoke_daemon
 
