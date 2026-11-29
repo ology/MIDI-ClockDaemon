@@ -54,7 +54,7 @@ An L<IO::Async::Loop> object.
 =cut
 
 has loop => (
-    is      => 'rw',
+    is      => 'ro',
     isa     => sub { croak "$_[0] is not a valid loop object" unless ref $_[0] eq 'IO::Async::Loop' },
     default => sub { IO::Async::Loop->new },
 );
