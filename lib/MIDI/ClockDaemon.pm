@@ -352,4 +352,6 @@ L<https://en.wikipedia.org/wiki/MIDI_beat_clock>
 
 L<https://en.wikipedia.org/wiki/MIDI_timecode>
 
+L<https://github.com/ology/Music/blob/master/interval-hop-beats-worker.pl> is a real-world example
+
 =cut
