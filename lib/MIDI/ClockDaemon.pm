@@ -239,7 +239,7 @@ has verbose => (
 
 =head2 new
 
-  $c = MIDI::ClockDaemon->new(verbose => 1);
+  $c = MIDI::ClockDaemon->new(%attribute_settings);
 
 Create a new C<MIDI::ClockDaemon> object.
 

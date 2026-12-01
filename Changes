@@ -1,6 +1,8 @@
 Revision history for MIDI-ClockDaemon
 
 {{$NEXT}}
+    - Improve documentation.
+    - Drastically improve tests.
 
 0.0200 2026-11-30 11:41:18
     - Use proper Perl `Type::*` modules for `isa`.
