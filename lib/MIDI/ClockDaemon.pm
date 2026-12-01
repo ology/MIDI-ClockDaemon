@@ -2,7 +2,7 @@ package MIDI::ClockDaemon;
 
 # ABSTRACT: Real-time MIDI clock client/server
 
-our $VERSION = '0.0201';
+our $VERSION = '0.0202';
 
 use v5.40;
 use strictures 2;
@@ -348,7 +348,25 @@ __END__
 
 =head1 SEE ALSO
 
+L<IO::Async::Loop>
+
+L<IO::Async::Timer::Periodic>
+
+L<IO::Async::Socket>
+
+L<IO::Socket::INET>
+
+L<MIDI::RtMidi::Util>
+
 L<Moo>
+
+L<Socket>
+
+L<Types::Standard>
+
+L<Types::Common::Numeric>
+
+L<Data::Validate::IP>
 
 L<https://en.wikipedia.org/wiki/MIDI_beat_clock>
 
