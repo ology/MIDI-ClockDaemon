@@ -174,8 +174,7 @@ has port_range => (
   $send_clock = $c->send_clock;
 
 Send MIDI clock messages to the output port. When several workers share
-one MIDI port, only one of them should do this. Otherwise the clock runs
-too fast.
+one MIDI port, only one of them should do this.
 
 Default: C<1>
 
@@ -207,7 +206,7 @@ has ppqn => (
 
   $tick_interval = $c->tick_interval;
 
-Computation: C<60 / ($bpm * $ppqn)>
+Computation: C<60 / (bpm * ppqn)>
 
 Which is approximately 0.020833s at 120 BPM.
 
