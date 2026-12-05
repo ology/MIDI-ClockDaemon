@@ -1,6 +1,7 @@
 Revision history for MIDI-ClockDaemon
 
 {{$NEXT}}
+    - Improve messaging.
 
 0.0203 2026-12-04 19:13:37
     - Improve docs!

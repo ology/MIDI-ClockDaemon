@@ -264,7 +264,8 @@ sub invoke_daemon ($self) {
   my $socket = IO::Socket::INET->new(Proto => 'udp')
     or die "Cannot create UDP socket: $!\n";
 
-  my @dests = map { pack_sockaddr_in($_, inet_aton($self->host)) } $self->port_range->@*;
+  my @dests = map { pack_sockaddr_in($_, inet_aton($self->host)) }
+    $self->port_range->@*;
 
   my $tick = 0;
 
@@ -289,7 +290,7 @@ sub invoke_daemon ($self) {
   $self->loop->add($timer);
   $timer->start;
 
-  say 'Async Clock daemon running at ',
+  say 'Async clock daemon running at ',
     $self->bpm, ' BPM, sending to ', $self->host,
     ' on ports ', $self->port_range->[0], '-', $self->port_range->[-1]
     if $self->verbose;
