@@ -2,7 +2,7 @@ package MIDI::ClockDaemon;
 
 # ABSTRACT: Real-time MIDI clock client/server
 
-our $VERSION = '0.0202';
+our $VERSION = '0.0203';
 
 use v5.40;
 use strictures 2;
